@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Commerce Store</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f4f4;
+}
+
+header{
+background:#2563eb;
+color:white;
+padding:15px;
+text-align:center;
+}
+
+.container{
+width:90%;
+max-width:1200px;
+margin:auto;
+padding:20px;
+}
+
+.hidden{
+display:none;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+padding:10px 15px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+background:#2563eb;
+color:white;
+}
+
+button:hover{
+background:#1d4ed8;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.product{
+background:white;
+padding:15px;
+border-radius:10px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+text-align:center;
+}
+
+.product img{
+width:100%;
+height:180px;
+object-fit:cover;
+border-radius:10px;
+}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+margin:10px 0;
+padding:10px;
+background:white;
+border-radius:5px;
+}
+
+.total{
+font-size:20px;
+font-weight:bold;
+margin-top:15px;
+}
+
+@media(max-width:600px){
+.cart-item{
+flex-direction:column;
+}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>E-Commerce Store</h1>
+</header>
+
+<div class="container">
+
+<div id="loginPage" class="card">
+<h2>Login</h2>
+
+<input type="text" id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<p style="margin-top:10px;">
+Demo Login:<br>
+Username: admin<br>
+Password: admin123
+</p>
+</div>
+
+<div id="storePage" class="hidden">
+
+<h2>Products</h2>
+
+<div class="products" id="productList"></div>
+
+<div class="card">
+<h2>Shopping Cart</h2>
+
+<div id="cartItems"></div>
+
+<div class="total" id="cartTotal">
+Total: ₹0
+</div>
+
+<br>
+
+<button onclick="checkout()">
+Checkout
+</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const products = [
+{
+id:1,
+name:"Laptop",
+price:50000,
+image:"https://picsum.photos/300/200?1"
+},
+{
+id:2,
+name:"Smartphone",
+price:20000,
+image:"https://picsum.photos/300/200?2"
+},
+{
+id:3,
+name:"Headphones",
+price:3000,
+image:"https://picsum.photos/300/200?3"
+},
+{
+id:4,
+name:"Smart Watch",
+price:5000,
+image:"https://picsum.photos/300/200?4"
+}
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function login(){
+
+let user=document.getElementById("username").value;
+let pass=document.getElementById("password").value;
+
+if(user==="admin" && pass==="admin123"){
+
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("storePage").classList.remove("hidden");
+
+loadProducts();
+loadCart();
+
+}else{
+alert("Invalid Login");
+}
+}
+
+function loadProducts(){
+
+const productList=document.getElementById("productList");
+
+productList.innerHTML="";
+
+products.forEach(product=>{
+
+productList.innerHTML += `
+<div class="product">
+<img src="${product.image}">
+<h3>${product.name}</h3>
+<p>₹${product.price}</p>
+<button onclick="addToCart(${product.id})">
+Add to Cart
+</button>
+</div>
+`;
+
+});
+}
+
+function addToCart(id){
+
+const product=products.find(p=>p.id===id);
+
+cart.push(product);
+
+localStorage.setItem("cart",JSON.stringify(cart));
+
+loadCart();
+
+alert("Added to Cart");
+}
+
+function loadCart(){
+
+const cartItems=document.getElementById("cartItems");
+
+cartItems.innerHTML="";
+
+let total=0;
+
+cart.forEach((item,index)=>{
+
+total += item.price;
+
+cartItems.innerHTML += `
+<div class="cart-item">
+<span>${item.name} - ₹${item.price}</span>
+<button onclick="removeItem(${index})">
+Remove
+</button>
+</div>
+`;
+
+});
+
+document.getElementById("cartTotal").innerText =
+"Total: ₹" + total;
+}
+
+function removeItem(index){
+
+cart.splice(index,1);
+
+localStorage.setItem("cart",JSON.stringify(cart));
+
+loadCart();
+}
+
+function checkout(){
+
+if(cart.length===0){
+alert("Cart is Empty");
+return;
+}
+
+alert("Order Placed Successfully!");
+
+cart=[];
+
+localStorage.setItem("cart",JSON.stringify(cart));
+
+loadCart();
+}
+
+</script>
+
+</body>
+</html>
